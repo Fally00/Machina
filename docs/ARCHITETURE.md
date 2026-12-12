@@ -69,29 +69,28 @@ Machina/
 │       └── request_schemas.py
 │
 ├── frontend/
-│   ├── templates/
+│   ├── pages/
 │   │   ├── base.html
 │   │   ├── index.html
 │   │   ├── classification.html
 │   │   ├── comparison.html
 │   │   └── about.html
 │   │
-│   └── static/
-│       ├── css/
-│       │   ├── style.css
-│       │   ├── dashboard.css
-│       │   └── responsive.css
-│       │
-│       ├── js/
-│       │   ├── main.js
-│       │   ├── api.js
-│       │   ├── dashboard.js
-│       │   ├── classification.js
-│       │   └── comparison.js
-│       │
-│       └── assets/
-│           ├── images/
-│           └── icons/
+│   ├── css/
+│   │   ├── style.css
+│   │   ├── dashboard.css
+│   │   └── responsive.css
+│   │
+│   ├── js/
+│   │   ├── main.js
+│   │   ├── api.js
+│   │   ├── dashboard.js
+│   │   ├── classification.js
+│   │   └── comparison.js
+│   │
+│   └── assets/
+│        ├── images/
+│        └── icons/
 │
 ├── artifacts/
 │   ├── models/

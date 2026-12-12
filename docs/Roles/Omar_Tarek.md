@@ -1,39 +1,35 @@
-# Omar Tarek — Backend
+# Omar Tarek — Gradient Boosting
 
-## Role
+**Your job:** own the third algorithm.
 
-Own the Flask backend, API contracts, prediction services, and integration of the classification artifacts.
+## The algorithm
 
-## Responsibilities
+**Gradient Boosting** builds trees one after another, each fixing the previous one's mistakes. It's usually the best on tabular data, and it's the one we added on top of the course minimum.
 
-- Wire the Flask application and register API routes.
-- Implement overview, classification prediction, models, metrics, and health routes.
-- Validate incoming fields and return clear HTTP status codes and JSON errors.
-- Load trained models and preprocessing objects through backend services.
-- Keep API responses synchronized with frontend requirements and the model probability/label contract.
+## Tasks
 
-## Files and Structure
+- [ ] `models/gradient_boosting.py`: `build_model()` returns a Pipeline (scaler + scikit-learn `HistGradientBoostingClassifier`, balanced class weights)
+- [ ] Tune learning rate, number of iterations and depth with grouped cross-validation (by engine); write down the chosen values and their score
+- [ ] Use Haneen's `evaluate_model()` to get your metrics, and Remas's ROC code to plot yours
+- [ ] Write a short explanation for the report: how boosting works, how it differs from Random Forest, and whether it actually won here
+
+## Files you own
 
 ```text
-Machina/
-└── backend/
-    ├── app.py                          # Omar Tarek: Flask application
-    ├── routes/
-    │   ├── overview.py                 # Omar Tarek: dashboard data
-    │   ├── classification.py           # Omar Tarek: prediction endpoint
-    │   ├── models.py                   # Omar Tarek: available models
-    │   └── health.py                   # Omar Tarek: health endpoint
-    ├── services/
-    │   ├── prediction_service.py       # Omar Tarek: inference orchestration
-    │   ├── model_service.py            # Omar Tarek + Rayan: model loading
-    │   └── metrics_service.py          # Omar Tarek: evaluation data access
-    └── schemas/
-        └── request_schemas.py          # Omar Tarek: request validation
+src/classification/models/gradient_boosting.py
 ```
 
-## Collaboration
+## Depends on / hands off to
 
-- **Rayan:** Rayan helps with application wiring, health checks, and model service integration; Omar remains the backend owner.
-- **Haneen:** Confirm model names, input feature order, probability output, and artifact paths.
-- **Basouny and Abdelrahman:** Share request/response shapes and error behavior before frontend integration.
-- **Remas and Tamim:** Confirm how metrics and ROC/AUC results are saved and exposed.
+- Needs: Tamim's parts, Rayan's `settings.py` and features, Haneen's `evaluate_model()`.
+- Gives: Rayan a `build_model()` for `train.py`.
+
+## Due
+
+- Sat night: `build_model()` with default settings (it's small, you can start now)
+- Sun 14:00: tuned
+- Sun night: report paragraph
+
+## Note
+
+This is the lightest load on the team. If Rayan is drowning, you're the first person to ask for help.

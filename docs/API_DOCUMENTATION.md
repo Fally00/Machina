@@ -1,129 +1,60 @@
-# API Documentation
+# API
 
-## Base URL
+Base URL `http://127.0.0.1:5000`. Errors are JSON: `{"error": "message"}`.
 
-The local Flask server is available at:
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/health` | `{"status": "healthy"}` |
+| GET | `/api/overview` | Dashboard summary: label rule, dataset sizes, best model |
+| GET | `/api/models` | Model names, display labels, which are trained |
+| GET | `/api/features` | Sensors the models need, window size, RUL threshold |
+| GET | `/api/metrics` | Full `metrics.json` (all splits, ROC points, sensitivity, feature importance) |
+| GET | `/api/engines` | Test engines available for the demo |
+| GET | `/api/engines/<id>/trajectory?model=` | Risk probability at every cycle of one engine |
+| POST | `/api/predict/risk` | Classify maintenance risk |
 
-```text
-http://127.0.0.1:5000
+## POST /api/predict/risk
+
+Two ways to call it.
+
+**A. Demo engine from the test set**
+```json
+{ "model": "random_forest", "engine_id": 12, "up_to_cycle": 120 }
 ```
+`model` defaults to `random_forest`. `up_to_cycle` is optional (pretend the engine is only that old).
 
-All API routes use the `/api` prefix.
-
-## Response Format
-
-Successful JSON responses should include a successful result object or a direct resource object. Error responses should return a JSON object containing an `error` field and the appropriate HTTP status code.
-
-Example error:
-
+**B. Your own readings** (oldest to newest, the last one is scored; rolling features use the earlier ones)
 ```json
 {
-  "error": "Invalid prediction request"
+  "model": "gradient_boosting",
+  "cycles": [
+    { "cycle": 119, "s_2": 642.1, "s_3": 1589.7, "...": "every sensor from /api/features" },
+    { "cycle": 120, "s_2": 642.3, "s_3": 1590.1, "...": "..." }
+  ]
 }
 ```
 
-## Endpoints
-
-### Get Dashboard Overview
-
-```http
-GET /api/overview
-```
-
-Returns dashboard summary values, available prediction tasks, and general project statistics.
-
-### Predict Maintenance Risk
-
-```http
-POST /api/predict/risk
-```
-
-Example request:
-
-```json
-{
-  "model": "random_forest",
-  "operational_settings": [0.0, 0.0, 100.0],
-  "sensor_values": {
-    "sensor_1": 518.67,
-    "sensor_2": 642.15
-  }
-}
-```
-
-Example response:
-
+**Response**
 ```json
 {
   "model": "random_forest",
   "risk_label": "Approaching Maintenance",
-  "confidence": 0.87
+  "probability": 0.87,
+  "confidence": 0.87,
+  "cycles_used": 120,
+  "engine_id": 12, "cycle": 120, "true_rul": 18, "true_label": "Approaching Maintenance"
 }
 ```
+`probability` is P(Approaching Maintenance). The last four fields appear only in mode A.
 
-### List Available Models
-
-```http
-GET /api/models
-```
-
-Returns the configured classification models.
-
-Example response:
-
-```json
-{
-  "classification": ["logistic_regression", "random_forest"]
-}
-```
-
-### Get Model Metrics
-
-```http
-GET /api/metrics
-```
-
-Returns stored model evaluation results from `artifacts/metrics/`.
-
-### Check API Health
-
-```http
-GET /api/health
-```
-
-Example response:
-
-```json
-{
-  "status": "healthy"
-}
-```
-
-## Validation Rules
-
-The API should reject requests that:
-
-- omit required fields;
-- provide unknown model names;
-- contain non-numeric sensor values;
-- omit required sensor or operating-setting features;
-- contain values outside configured validation bounds.
-
-## Status Codes
+## Status codes
 
 | Code | Meaning |
 |---|---|
-| 200 | Successful request |
-| 400 | Invalid request or validation failure |
-| 404 | Resource or model not found |
-| 500 | Unexpected server or model failure |
+| 200 | OK |
+| 400 | Invalid request (unknown model, missing/non-numeric sensor, bad body) |
+| 404 | Unknown engine/route, or models not trained yet |
+| 503 | Dataset files missing in `data/raw/` |
+| 500 | Unexpected error |
 
-## Contract Requirements
-
-Backend request and response names must remain synchronized with:
-
-- backend route modules;
-- backend request schemas;
-- prediction services;
-- frontend API JavaScript;
-- model and preprocessing feature definitions.
+Validation lives in `src/utils/validation.py`.

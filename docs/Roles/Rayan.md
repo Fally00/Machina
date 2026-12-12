@@ -1,34 +1,47 @@
-# Rayan — Team Leader
+# Rayan — Team Leader, API and Integration
 
-## Role
+**Your job:** the API/backend, plus everything nobody else owns. You are the glue; everyone else plugs into what you set up.
 
-Lead coordination and integration, while assisting Omar Tarek with backend work and Remas with ROC/AUC evaluation.
+## Tasks
 
-## Responsibilities
+- [ ] `config/settings.py`: label rule (`RUL <= 30`), sensor list, window size, model names, artifact names. **Do this first, it unblocks everyone.**
+- [ ] `src/classification/label_generator.py`: remaining life → label
+- [ ] `src/data/preprocessing.py` and `feature_engineering.py`: drop constant sensors, rolling mean/std
+- [ ] `src/classification/models/__init__.py`: registry that collects the 3 `build_model()` functions
+- [ ] `src/classification/train.py`: load → split → train 3 models → evaluate → save models + `metrics.json`
+- [ ] `src/classification/predict.py`: load saved model, predict one engine
+- [ ] Backend: `backend/` (app, routes, services, schemas), `src/utils/`, `run.py`
+- [ ] `frontend/api.js`: the only file that talks to the backend
+- [ ] `.gitignore`, `requirements.txt`
+- [ ] Review and merge PRs, final report + slides, Monday clean-clone test
 
-- Set weekly priorities, check progress, and resolve ownership or integration conflicts.
-- Help Omar connect model loading, API routes, and prediction services.
-- Help Remas verify metric calculations, evaluation inputs, and interpretation of ROC/AUC results.
-- Review shared API and model-input contracts before integration.
-- Track that documentation and deliverables reflect completed work.
-
-## Files and Structure
+## Files you own
 
 ```text
-Machina/
-├── backend/
-│   ├── app.py                         # Support Omar: application wiring
-│   ├── routes/health.py               # Support Omar: health endpoint
-│   └── services/
-│       └── model_service.py           # Support Omar: model loading/integration
-├── src/evaluation/
-│   ├── metrics.py                     # Support Remas: metric review
-│   └── comparison.py                  # Support Remas/Tamim: comparison review
-└── TEAM_ROLES.md                      # Team coordination and ownership
+config/                         # settings
+backend/                        # everything
+run.py
+frontend/api.js
+src/utils/
+src/data/preprocessing.py
+src/data/feature_engineering.py
+src/classification/{label_generator,train,predict}.py
+src/classification/models/__init__.py
+.gitignore, requirements.txt, docs/
 ```
 
-## Collaboration
+## Depends on / hands off to
 
-- **Omar Tarek:** Omar owns backend implementation; Rayan helps with application wiring, health checks, and model-service integration.
-- **Remas:** Remas owns evaluation implementation; Rayan helps review ROC/AUC inputs, outputs, and interpretation.
-- **All members:** Rayan checks dependencies and integration readiness without replacing each member's primary ownership.
+- Needs Tamim's loader + 4-part split, and the three `build_model()` files.
+- Gives everyone `settings.py` (Sat evening) and Abdelrahman the endpoint list.
+
+## Due
+
+- Sat evening: `settings.py`, `label_generator.py`
+- Sun noon: `train.py` runs end to end
+- Sun night: backend + `api.js` working
+- Mon noon: freeze
+
+## If the pile gets too big
+
+Hand `preprocessing.py` + `feature_engineering.py` to Tamim (lightest load).

@@ -1,0 +1,33 @@
+:root {
+  --bg: #0e1220; --panel: #161b2e; --line: #262d3d; --text: #e6eaf4; --muted: #8a93a8;
+  --accent: #4f8cff; --good: #34c38f; --bad: #ef5350; --warn: #f1b44c;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--accent); text-decoration: none; }
+h1 { margin: 0 0 4px; font-size: 26px; }
+h2 { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
+.muted { color: var(--muted); }
+.k { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 28px;
+  border-bottom: 1px solid var(--line); background: #0b0f1b; position: sticky; top: 0; z-index: 5; }
+.brand { color: var(--text); font-weight: 800; letter-spacing: .12em; }
+.brand span { color: var(--muted); font-weight: 400; letter-spacing: 0; margin-left: 10px; font-size: 12px; }
+nav a { color: var(--muted); margin-left: 20px; padding-bottom: 4px; }
+nav a.on, nav a:hover { color: var(--text); border-bottom: 2px solid var(--accent); }
+
+.page { max-width: 1150px; margin: 0 auto; padding: 28px; }
+.foot { text-align: center; color: var(--muted); font-size: 12px; padding: 24px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-top: 18px; }
+.notice { background: rgba(241,180,76,.12); border: 1px solid var(--warn); color: var(--warn);
+  padding: 10px 14px; border-radius: 8px; margin-top: 14px; }
+.prose p, .prose li { color: #cfd6e4; }
+
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+select { background: #0e1220; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
