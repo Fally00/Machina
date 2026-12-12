@@ -1,0 +1,14 @@
+# Web backend
+flask>=3.0
+
+# Data processing & ML
+numpy>=1.26
+pandas>=2.1
+scikit-learn>=1.3
+joblib>=1.3
+
+# Report figures (ROC/AUC, threshold sensitivity plots)
+matplotlib>=3.8
+
+# Testing
+pytest>=8.0
