@@ -1,0 +1,55 @@
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.venv*/
+venv.bak/
+env.bak/
+.conda/
+.env
+.env.*
+!.env.example
+
+# Python caches & packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Raw & processed datasets (keep .gitkeep and data/README.md)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Trained models, preprocessors & generated metrics (keep .gitkeep)
+artifacts/models/classification/*
+!artifacts/models/classification/.gitkeep
+artifacts/preprocessors/*
+!artifacts/preprocessors/.gitkeep
+artifacts/metrics/*
+!artifacts/metrics/.gitkeep
+*.joblib
+*.pkl
+
+# Logs
+*.log
+
+# IDE & OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
