@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Machina — Model Evaluation &amp; Diagnostics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+</head>
+<body class="page-body" data-page="compare">
+  <div class="app-shell">
+    <!-- Dark Telemetry Header -->
+    <header class="telemetry-header">
+      <a class="brand-mark" href="index.html" aria-label="Machina Home">
+        <svg class="brand-mark__icon" width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="1" y="1" width="26" height="26" rx="5" fill="#1E293B" stroke="#38BDF8" stroke-width="1.2"/>
+          <circle cx="14" cy="14" r="7.5" stroke="#22D3EE" stroke-width="1.5"/>
+          <path d="M14 6.5V11M14 17V21.5M6.5 14H11M17 14H21.5M8.7 8.7L11.8 11.8M16.2 16.2L19.3 19.3M19.3 8.7L16.2 11.8M11.8 16.2L8.7 19.3" stroke="#38BDF8" stroke-width="1.4" stroke-linecap="round"/>
+          <circle cx="14" cy="14" r="2.2" fill="#2563EB" stroke="#FFFFFF" stroke-width="1"/>
+        </svg>
+        <div class="brand-mark__text">
+          <span class="brand-mark__title">MACHINA</span>
+          <span class="brand-mark__subtitle">C-MAPSS FD001 · TELEMETRY</span>
+        </div>
+      </a>
+
+      <nav class="nav-tabs" aria-label="Primary Navigation">
+        <a id="nav-tab-dashboard" class="nav-tab" href="index.html">Dashboard</a>
+        <a id="nav-tab-predict" class="nav-tab" href="predict.html">Predict</a>
+        <a id="nav-tab-compare" class="nav-tab nav-tab--active" href="compare.html" aria-current="page">Compare</a>
+      </nav>
+
+      <div class="header-status">
+        <span id="api-health-badge" class="status-badge status-badge--healthy" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="api-health-text">API HEALTHY · :5000</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main-workspace">
+      <!-- System Alert Banner (toggled by JS on 404/503/500) -->
+      <div id="system-alert" class="alert-banner alert-banner--caution" role="alert" hidden>
+        <div class="alert-banner__content">
+          <span id="system-alert-title" class="alert-banner__title">404 · MODELS NOT TRAINED</span>
+          <p id="system-alert-message" class="alert-banner__description">
+            No metrics found at GET /api/metrics. Run <code>python -m src.classification.train</code> to generate metrics.json.
+          </p>
+        </div>
+        <button id="system-alert-retry" class="btn btn--secondary" type="button">Retry</button>
+      </div>
+
+      <!-- Page Header + Split Selector -->
+      <section class="page-header" aria-labelledby="compare-page-title">
+        <div class="page-header__left">
+          <h1 id="compare-page-title" class="page-title">Model Evaluation &amp; Diagnostics</h1>
+          <p class="page-subtitle">
+            Compare all three balanced classifiers across ROC/AUC, confusion matrices, RUL sensitivity, and feature importance
+          </p>
+        </div>
+
+        <div id="compare-split-tabs" class="segmented-control" role="tablist" aria-label="Evaluation Split">
+          <button id="compare-split-validation" class="segmented-btn is-active" type="button" role="tab" aria-selected="true" data-split="validation">Validation</button>
+          <button id="compare-split-test" class="segmented-btn" type="button" role="tab" aria-selected="false" data-split="test">Test (All Cycles)</button>
+          <button id="compare-split-test-last" class="segmented-btn" type="button" role="tab" aria-selected="false" data-split="test_last_cycle">Test (Last Cycle)</button>
+        </div>
+      </section>
+
+      <!-- Full Metrics & Confusion Matrix Breakdown Table -->
+      <section id="comparison-table-card" class="card" aria-labelledby="comparison-table-title">
+        <div class="card-header">
+          <h2 id="comparison-table-title" class="card-title">Full Metrics &amp; Confusion Matrix Breakdown</h2>
+          <span id="compare-data-badge" class="status-badge status-badge--caution">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="compare-data-badge-text">DEMO DATA · POPULATED FROM METRICS.JSON</span>
+          </span>
+        </div>
+
+        <div class="table-wrapper">
+          <table id="compare-metrics-table" class="data-table data-table--dense">
+            <thead>
+              <tr>
+                <th scope="col">Model</th>
+                <th scope="col">AUC</th>
+                <th scope="col">Accuracy</th>
+                <th scope="col">Precision</th>
+                <th scope="col">Recall</th>
+                <th scope="col">F1</th>
+                <th scope="col">TP</th>
+                <th scope="col">FP</th>
+                <th scope="col">FN</th>
+                <th scope="col">TN</th>
+              </tr>
+            </thead>
+            <tbody id="compare-metrics-tbody">
+              <tr class="table-row--highlight" data-model="gradient_boosting">
+                <td class="cell-model">Gradient Boosting (HistGB)</td>
+                <td class="cell-metric cell-metric--accent">0.984</td>
+                <td class="cell-metric">0.942</td>
+                <td class="cell-metric">0.879</td>
+                <td class="cell-metric">0.931</td>
+                <td class="cell-metric">0.904</td>
+                <td class="cell-metric cell-metric--normal">577</td>
+                <td class="cell-metric">79</td>
+                <td class="cell-metric cell-metric--risk">43</td>
+                <td class="cell-metric">3,421</td>
+              </tr>
+              <tr data-model="random_forest">
+                <td class="cell-model">Random Forest (200 trees)</td>
+                <td class="cell-metric">0.979</td>
+                <td class="cell-metric">0.935</td>
+                <td class="cell-metric">0.862</td>
+                <td class="cell-metric">0.918</td>
+                <td class="cell-metric">0.889</td>
+                <td class="cell-metric cell-metric--normal">569</td>
+                <td class="cell-metric">91</td>
+                <td class="cell-metric cell-metric--risk">51</td>
+                <td class="cell-metric">3,409</td>
+              </tr>
+              <tr data-model="logistic_regression">
+                <td class="cell-model">Logistic Regression</td>
+                <td class="cell-metric">0.961</td>
+                <td class="cell-metric">0.912</td>
+                <td class="cell-metric">0.818</td>
+                <td class="cell-metric">0.905</td>
+                <td class="cell-metric">0.859</td>
+                <td class="cell-metric cell-metric--normal">561</td>
+                <td class="cell-metric">125</td>
+                <td class="cell-metric cell-metric--risk">59</td>
+                <td class="cell-metric">3,375</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Two-Column Charts Row: ROC Curves (#roc) & Threshold Sensitivity (#sensitivity) -->
+      <section class="charts-grid-2" aria-label="ROC and Threshold Sensitivity Charts">
+        <article id="roc-card" class="card card--chart">
+          <div class="card-header">
+            <h2 class="card-title">ROC Curves &amp; AUC</h2>
+            <span class="status-badge status-badge--neutral">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>ID: #roc</span>
+            </span>
+          </div>
+          <div id="roc" class="chart-container chart-container--md" aria-label="ROC Curves and AUC comparison chart"></div>
+        </article>
+
+        <article id="sensitivity-card" class="card card--chart">
+          <div class="card-header">
+            <h2 class="card-title">Threshold Sensitivity (RUL ≤ 20 / 30 / 50)</h2>
+            <span class="status-badge status-badge--neutral">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>ID: #sensitivity</span>
+            </span>
+          </div>
+          <div id="sensitivity" class="chart-container chart-container--md" aria-label="RUL threshold sensitivity comparison chart"></div>
+        </article>
+      </section>
+
+      <!-- Full-Width Feature Importance Chart (#importance) -->
+      <section id="importance-card" class="card" aria-labelledby="importance-title">
+        <div class="card-header">
+          <div class="card-header__titles">
+            <h2 id="importance-title" class="card-title">Top Predictive Sensor Features (Random Forest Importance)</h2>
+            <p class="card-subtitle">
+              Top rolling &amp; raw FD001 telemetry features driving Approaching Maintenance predictions
+            </p>
+          </div>
+          <span class="status-badge status-badge--neutral">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>ID: #importance · Top Features</span>
+          </span>
+        </div>
+
+        <div id="importance" class="chart-container chart-container--importance" aria-label="Top predictive sensor feature importance chart"></div>
+      </section>
+    </main>
+
+    <!-- Footer Disclaimer -->
+    <footer class="site-footer">
+      <p class="site-footer__copy">MACHINA · Horus University Machine Learning Course · Simulated NASA C-MAPSS FD001 dataset.</p>
+      <p class="site-footer__disclaimer">Academic prototype only — not a certified aviation maintenance system.</p>
+    </footer>
+  </div>
+
+  <script src="api.js"></script>
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
