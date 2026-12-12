@@ -1,67 +1,51 @@
-# Dataset Documentation
+# Dataset
 
-## Dataset
+**NASA C-MAPSS Turbofan Engine Degradation Simulation**, subset **FD001** (one operating condition, one fault mode, 100 train engines, 100 test engines).
 
-Machina uses the **NASA C-MAPSS Turbofan Engine Degradation Simulation Dataset**. The initial implementation uses the **FD001** subset.
+## Required files (put in `data/raw/`, not committed)
 
-FD001 represents a single operating condition and fault mode. It is suitable for establishing the baseline classification pipeline before considering additional C-MAPSS subsets.
-
-## Required Files
-
-Place the original files in `data/raw/`:
-
-```text
-data/raw/
-├── train_FD001.txt
-└── test_FD001.txt
-```
-
-- `train_FD001.txt` contains complete engine histories ending at engine failure.
-- `test_FD001.txt` contains truncated engine histories.
-
-## Data Columns
-
-The raw text files do not include headers. A consistent positional schema should be assigned during loading:
-
-| Column group | Fields |
+| File | Content |
 |---|---|
-| Engine data | Engine ID |
-| Cycle data | Operational cycle |
-| Operating settings | Three setting variables |
-| Sensor data | Twenty-one sensor measurements |
+| `train_FD001.txt` | Full histories, each engine runs until failure |
+| `test_FD001.txt` | Histories that stop *before* failure |
+| `RUL_FD001.txt` | True remaining life at the **last** cycle of each test engine (row i = engine i) |
 
-The project should use a documented list of selected sensor columns instead of automatically selecting every available measurement.
+`RUL_FD001.txt` is required: without it the test set has no labels.
 
-## Training Data
+## Columns
 
-Each row represents one engine cycle. One engine contains many rows ordered by cycle. Training maintenance-risk labels are calculated from the remaining life for each cycle.
+No header in the files. `src/data/loader.py` assigns: `engine_id, cycle, setting_1..3, s_1..s_21` (26 columns).
 
-## Test Data
+## Labels
 
-Test labels must be defined before evaluation using a fixed, documented maintenance criterion. Test-set labels must not be used to fit preprocessing, select features, or tune models.
+- Train: `RUL = last_cycle - cycle`.
+- Test: `RUL = RUL_FD001[engine] + (last_cycle - cycle)`.
+- Label: `1 = Approaching Maintenance` if `RUL <= 30`, else `0 = Normal` (`config/settings.py`).
 
-## Validation Split
+## Processing
 
-Data must be split by engine ID rather than by individual row. This prevents cycles from the same engine appearing in both training and validation sets and provides a more realistic estimate of generalization.
+1. Split training engines into train/validation **by engine** (80/20).
+2. Drop constant sensors, decided on the training engines only (in FD001 about 6–7 sensors are constant).
+3. The 3 operating settings are not used (noise in FD001).
+4. Features per cycle: kept sensors, rolling mean and rolling std over the last 10 cycles of the same engine, and the cycle number.
+5. `StandardScaler` is part of each model Pipeline, so it is fitted on training data only.
 
-## Preprocessing
+## 4-part split (Tamim)
 
-The preprocessing pipeline should:
+The training engines are split into **4 parts** (`data/processed/part_1.csv` … `part_4.csv`) by `src/data/split_dataset.py`.
 
-- Remove or document constant and low-information columns.
-- Handle missing or invalid values explicitly.
-- Fit scalers and encoders on training data only.
-- Apply the same fitted preprocessing objects during validation and inference.
-- Preserve engine and cycle identifiers for data organization.
+- Split by **engine**, never by row: all cycles of one engine stay in the same part.
+- 100 training engines → 25 engines per part, assigned so the row counts are as close as possible. Exactly equal rows would mean cutting an engine in half, which leaks information between parts.
+- Suggested use: 4-fold cross-validation (train on 3 parts, validate on 1, rotate).
+- Fill in this table after running the split:
 
-Processed datasets should be written under `data/processed/` with no raw dataset copied or renamed inside the repository.
+| Part | Engines | Rows |
+|---|---|---|
+| 1 | | |
+| 2 | | |
+| 3 | | |
+| 4 | | |
 
-## Classification Target
+## Licensing
 
-The binary maintenance-risk label should be derived by a clear, configurable classification rule. The positive class is **Approaching Maintenance** and the negative class is **Normal**.
-
-The rule must remain consistent across training, evaluation, API responses, and documentation.
-
-## Data Privacy and Licensing
-
-The NASA C-MAPSS dataset is simulated and does not contain personal information. Redistribution or repository inclusion should still follow the dataset's license or terms of use. Do not commit large raw data files by default.
+Simulated data, no personal information. Do not commit the raw files.

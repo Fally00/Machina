@@ -1,40 +1,44 @@
 # Abdelrahman — Frontend
 
-## Role
+**Your job:** one simple page with three tabs. We cut the frontend from 13 files to 5 on purpose, so it stays fast to build and easy to finish.
 
-Own the web interface pages, visual presentation, and user flow for classification and model comparison.
+## What the page is
 
-## Responsibilities
+| Tab | Shows |
+|---|---|
+| Dashboard | 4 summary cards + a results table (model, AUC, accuracy, precision, recall, F1) |
+| Predict | pick a model and an engine, a slider for engine age, the verdict (Normal / Approaching Maintenance) and a risk bar |
+| Compare | metrics table, plus 4 chart boxes that Basouny's `charts.js` fills |
 
-- Build and maintain dashboard, classification, comparison, and about pages.
-- Display prediction results, class labels, model metrics, and ROC/AUC comparisons clearly.
-- Keep shared styling consistent and usable at desktop and mobile sizes.
-- Handle loading, empty, and error states in the interface.
-- Coordinate expected API responses with Omar Tarek and frontend requests with Basouny.
+## Tasks
 
-## Files and Structure
+- [ ] `index.html`: the page with the 3 tabs and these chart container ids: `roc`, `trajectory`, `sensitivity`, `importance`
+- [ ] `app.js`: tab switching, filling cards and tables, wiring the controls
+- [ ] Call the API **only** through the functions in Rayan's `api.js`
+- [ ] Pass the data to Basouny's `drawRoc / drawTrajectory / drawSensitivity / drawImportance`
+- [ ] Show a clear message when the API returns an error or the models are not trained yet
+- [ ] Start with **fake data** hard-coded in `app.js`, swap to the real API on Sunday
+
+## Files you own
 
 ```text
-Machina/
-└── frontend/
-    ├── pages/
-    │   ├── base.html                  # Abdelrahman: shared page layout
-    │   ├── index.html                 # Abdelrahman: dashboard
-    │   ├── classification.html        # Abdelrahman: prediction page
-    │   ├── comparison.html            # Abdelrahman: model comparison
-    │   └── about.html                 # Abdelrahman: project information
-    ├── css/
-    │   ├── style.css                  # Abdelrahman: shared styling
-    │   └── dashboard.css              # Abdelrahman: dashboard and charts
-    └── js/
-        ├── main.js                    # Abdelrahman: shared page behavior
-        ├── dashboard.js               # Abdelrahman: dashboard interactions
-        ├── classification.js          # Abdelrahman: prediction interactions
-        └── comparison.js              # Abdelrahman: metrics/ROC display
+frontend/index.html
+frontend/app.js
 ```
 
-## Collaboration
+## Rules to keep it small
 
-- **Basouny:** Basouny helps with responsive styles and API requests in `frontend/js/api.js`; Abdelrahman owns page and visual integration.
-- **Omar Tarek:** Agree on endpoint contracts and render API errors rather than silently hiding them.
-- **Remas and Tamim:** Use their verified metric and ROC/AUC formats for comparison displays.
+- One page, no templates, no extra pages, no about page (3 lines in the footer is enough).
+- No frameworks. Plain HTML + JS. Plotly is loaded from a CDN in `index.html`.
+- If a feature costs more than an hour, cut it.
+
+## Depends on / hands off to
+
+- Needs: Rayan's `api.js` function names, Basouny's chart function names (in `TEAM_ROLES.md`).
+- Gives: the final demo.
+
+## Due
+
+- Sat night: page skeleton with fake data
+- Sun night: wired to the real API
+- Mon morning: bug fixes only

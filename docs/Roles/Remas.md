@@ -1,33 +1,32 @@
-# Remas — ROC/AUC Evaluation
+# Remas — ROC/AUC and Metrics
 
-## Role
+**Your job:** the metric functions, the ROC curves, the AUC numbers and the figures. You are part of the ROC/AUC team with Haneen and Jomana, and you help on **both** Logistic Regression and Random Forest.
 
-Own classification evaluation, focusing on ROC curves and AUC-based comparison of model discrimination.
+## Tasks
 
-## Responsibilities
+- [ ] `src/evaluation/metrics.py`:
+  - `classification_metrics(y_true, y_prob)`: accuracy, precision, recall, F1, confusion matrix, AUC
+  - `roc_points(y_true, y_prob)`: false/true positive rates for plotting
+- [ ] Check that `y_prob` is always the probability of the **positive class** (Approaching Maintenance), for every model. This is the classic ROC/AUC bug
+- [ ] ROC figure with all models on one plot, saved in `reports/figures/`
+- [ ] Recall-first experiment: lower the decision threshold (for example 0.5 → 0.3) and report what happens to recall and precision
+- [ ] Threshold sensitivity figure: label rule at RUL ≤ 20 / 30 / 50
+- [ ] Help Haneen (LR) and Jomana (RF) so both are evaluated exactly the same way
 
-- Evaluate classification models using held-out, engine-level validation data.
-- Obtain probability scores for the positive class and compute false-positive and true-positive rates across thresholds.
-- Compute AUC from the ROC data and compare models without fabricating results.
-- Produce ROC figures and save evaluation outputs using agreed artifact formats.
-- Document the split, positive-class definition, and metric calculation used.
-
-## Files and Structure
+## Files you own
 
 ```text
-Machina/
-├── src/
-│   ├── classification/
-│   │   └── evaluate.py                # Remas: classification evaluation
-│   └── evaluation/
-│       ├── metrics.py                 # Remas: ROC/AUC calculations
-│       └── comparison.py              # Remas: evaluation comparison
-├── artifacts/metrics/                 # Remas: saved metric outputs
-└── reports/figures/                   # Remas: ROC curve figures
+src/evaluation/metrics.py
+reports/figures/
 ```
 
-## Collaboration
+## Depends on / hands off to
 
-- **Rayan:** Rayan helps review evaluation inputs, metric calculations, and integration.
-- **Tamim:** Remas provides verified ROC/AUC values and figures; Tamim incorporates them into comparison reports.
-- **Haneen:** Confirm that model probability outputs correspond to the agreed positive class.
+- Needs: model outputs from Haneen, Jomana and Omar.
+- Gives: Haneen your metric functions (**early, she builds on them**); the report gets your figures.
+
+## Due
+
+- Sat night: `metrics.py` (pure functions, test them with small fake arrays, no dataset needed)
+- Sun 14:00: ROC figure from real models
+- Sun night: threshold experiments

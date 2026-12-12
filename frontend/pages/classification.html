@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Predict{% endblock %}
+{% block content %}
+<h1>Predict maintenance risk</h1>
+<p class="muted">Pick a test engine, drag the slider to move through its life, and watch the risk change.</p>
+<div id="status" class="notice" hidden></div>
+
+<section class="panel controls">
+  <label>Model
+    <select id="model"></select>
+  </label>
+  <label>Engine
+    <select id="engine"></select>
+  </label>
+  <label class="grow">Engine age: cycle <b id="cycle-label">–</b>
+    <input type="range" id="cycle" min="1" max="1" value="1">
+  </label>
+</section>
+
+<section class="result-row">
+  <div class="panel result" id="result">
+    <div class="k">Predicted status</div>
+    <div class="verdict" id="verdict">–</div>
+    <div class="bar"><div id="bar-fill"></div></div>
+    <div class="muted" id="prob">P(approaching maintenance) = –</div>
+    <hr>
+    <div class="k">Ground truth (from RUL file)</div>
+    <div id="truth" class="muted">–</div>
+  </div>
+  <div class="panel grow"><h2>Risk over the engine's life</h2><div id="traj" class="chart"></div></div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/js/classification.js"></script>{% endblock %}

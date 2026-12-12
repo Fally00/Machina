@@ -1,64 +1,34 @@
 # Model Evaluation
 
-## Evaluation Design
+## Design
 
-Machina evaluates the binary maintenance-risk task using validation data grouped by engine ID. No engine used for training should appear in the validation set.
+- Positive class: **Approaching Maintenance** (`RUL <= 30`).
+- Training engines are split 80/20 **by engine** into train and validation.
+- Cross-validation on the training engines uses `GroupKFold(5)` (engines never straddle folds).
+- Models are compared on three views:
+  1. **validation**: held-out engines (used to choose the model)
+  2. **test**: all cycles of the 100 test engines
+  3. **test_last_cycle**: one row per test engine (the "is this engine about to fail right now" view)
 
-Preprocessing objects must be fitted on training data only and reused for validation and prediction.
+## Metrics
 
-## Classification Evaluation
-
-The classification models are:
-
-- Logistic Regression
-- Random Forest Classifier
-
-The positive class is **Approaching Maintenance**, and the negative class is **Normal**.
-
-### Metrics
-
-| Metric | Purpose |
+| Metric | Why we care |
 |---|---|
-| Accuracy | Overall fraction of correct classifications |
-| Precision | Fraction of predicted maintenance-risk cases that are correct |
-| Recall | Fraction of actual maintenance-risk cases detected |
-| F1-score | Balance between precision and recall |
-| Confusion matrix | Counts true and false predictions by class |
-| ROC curve | Shows true-positive and false-positive rates at every threshold |
-| AUC | Summarizes ROC discrimination into one score from 0 to 1 |
+| Recall | Missing an engine that is about to fail is the expensive mistake |
+| Precision | Too many false alarms waste maintenance |
+| F1 | Balance of the two |
+| AUC / ROC | Quality across all probability cut-offs, threshold-free |
+| Confusion matrix | Exact FP / FN counts |
 
-### Comparison Questions
+## Experiments (these make the report)
 
-- Which model detects approaching-maintenance engines most effectively?
-- Which model produces fewer false alarms?
-- Which model misses more high-risk engines?
-- How sensitive are results to the 30-cycle threshold?
-- Which model has the larger AUC?
-- How do ROC curves compare across probability thresholds?
+1. **Model comparison**: Logistic Regression vs Random Forest vs Gradient Boosting.
+2. **Threshold sensitivity**: RUL ≤ 20 / 30 / 50 (`threshold_sensitivity` in `metrics.json`).
+3. **Feature-engineering ablation**: raw sensors only vs raw + rolling features (set `WINDOW`/features in settings and rerun).
+4. **Window size**: 5 vs 10 vs 20.
+5. **Decision threshold**: lower the probability cut-off to raise recall, and report the precision cost.
+6. **Feature importance**: which sensors drive the prediction.
 
-## Model Selection
+## Reporting rules
 
-The preferred model should balance measured performance, result stability, inference cost, and interpretability. A simple model may be preferred when its results are close to a more complex model.
-
-The selected models and preprocessing objects should be stored under:
-
-```text
-artifacts/
-├── models/
-├── preprocessors/
-└── metrics/
-```
-
-## Reporting
-
-Final reports should contain only evaluated results. Metrics, tables, and figures must identify:
-
-- dataset subset;
-- engine-level split method;
-- selected features;
-- model parameters;
-- preprocessing behavior;
-- validation setup;
-- maintenance threshold.
-
-No performance values should be presented until models have actually been trained and evaluated.
+State dataset, split method, features, parameters, label threshold. Only report numbers from `artifacts/metrics/metrics.json`; never estimate or invent a result. Select the model on validation, quote test results afterwards.

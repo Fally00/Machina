@@ -1,209 +1,64 @@
-# MACHINA
+# MACHINA — Predictive Maintenance Risk Classification
 
-## Predictive Maintenance Risk Classification
+Machina predicts whether a turbofan engine is **Normal** or **Approaching Maintenance** from its sensor history (NASA C-MAPSS FD001), compares three classifiers, and shows everything in a small web dashboard.
 
-Machina is a machine learning application that predicts maintenance risk for industrial machinery using historical sensor data.
+> Academic prototype on simulated data. Not a certified maintenance system.
 
-The system combines:
+## The problem in one paragraph
 
-- **Classification:** Identifies whether equipment is normal or approaching a maintenance threshold.
-- **Model evaluation:** Compares classification performance using ROC curves and AUC scores.
-- **Web interface:** Displays predictions, model results, and visualizations.
+Each engine runs until it fails. For every cycle we know its **remaining useful life (RUL)**. We label a cycle **Approaching Maintenance (1)** when `RUL <= 30`, otherwise **Normal (0)**, then learn that label from the sensors. Rule lives in `config/settings.py` (`RUL_THRESHOLD`).
 
----
-
-## Models
-
-### Classification
-
-- Logistic Regression
-- Random Forest Classifier
-
-Evaluation metrics:
-
-- Accuracy
-- Precision
-- Recall
-- F1-score
-- Confusion Matrix
-- ROC curve
-- AUC score
-
-The classification task uses two classes:
-
-- Approaching Maintenance
-- Normal
-
-The maintenance label and threshold are project-defined and must be documented consistently.
-
----
-
-## Technology Stack
-
-| Component | Technology |
-|---|---|
-| Language | Python |
-| Backend | Flask |
-| Frontend | HTML5, CSS3, JavaScript |
-| Machine learning | Scikit-learn |
-| Data processing | Pandas, NumPy |
-| Visualization | Plotly.js |
-| Model serialization | Joblib |
-
----
-
-## Dataset
-
-Machina uses the NASA C-MAPSS Turbofan Engine Degradation Simulation Dataset, initially using the FD001 subset.
-
-Place the original files in `data/raw/`:
-
-```text
-data/raw/
-├── train_FD001.txt
-└── test_FD001.txt
-```
-
-Do not commit the original dataset unless its distribution terms and repository policy have been checked.
-
-See [docs/DATASET.md](docs/DATASET.md) for dataset preparation and processing details.
-
----
-
-## Repository Structure
-
-```text
-Machina/
-├── config/
-├── data/
-│   ├── raw/
-│   └── processed/
-├── src/
-│   ├── data/
-│   ├── classification/
-│   ├── evaluation/
-│   └── utils/
-├── backend/
-│   ├── routes/
-│   ├── services/
-│   └── schemas/
-├── frontend/
-│   ├── templates/
-│   └── static/
-├── artifacts/
-│   ├── models/
-│   ├── preprocessors/
-│   └── metrics/
-├── docs/
-├── reports/
-├── requirements.txt
-├── run.py
-└── README.md
-```
-
----
-
-## Installation
-
-Requirements:
-
-- Python 3.12 or newer
-- Git
-- pip
-- A modern web browser
+## Quick start
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/Machina.git
-cd Machina
 python -m venv .venv
-```
-
-Activate the virtual environment:
-
-```powershell
-.venv\Scripts\activate
-```
-
-Install dependencies:
-
-```bash
+.venv\Scripts\activate            # Windows   (Linux/Mac: source .venv/bin/activate)
 pip install -r requirements.txt
 ```
 
----
+1. Download C-MAPSS from NASA's Prognostics Center data repository ("Turbofan Engine Degradation Simulation") and put **three** files in `data/raw/`:
+   `train_FD001.txt`, `test_FD001.txt`, `RUL_FD001.txt`
+2. Train + evaluate (about 1–2 minutes):
+   ```bash
+   python -m src.classification.train
+   ```
+3. Run the app:
+   ```bash
+   python run.py        # http://127.0.0.1:5000
+   ```
 
-## Training
+Different dataset folder? `set MACHINA_DATA_DIR=C:\path\to\folder` (Windows) / `export MACHINA_DATA_DIR=...` (Linux/Mac).
 
-Run the pipelines from the repository root:
+## What is inside
 
-```bash
-python -m src.classification.train
-```
-
-Trained models and preprocessing objects should be stored under `artifacts/`.
-
-Training requirements:
-
-- Split training and validation data by engine ID.
-- Fit preprocessing transformations using training data only.
-- Apply the same fitted transformations during inference.
-- Keep the maintenance-risk label and feature preprocessing consistent.
-- Document selected features and model parameters.
-
----
-
-## Running the Application
-
-```bash
-python run.py
-```
-
-Open `http://127.0.0.1:5000`.
-
----
-
-## API Overview
-
-| Method | Endpoint | Description |
+| Part | Where | What |
 |---|---|---|
-| GET | `/api/overview` | Dashboard statistics |
-| POST | `/api/predict/risk` | Classify maintenance risk |
-| GET | `/api/models` | Retrieve available algorithms |
-| GET | `/api/metrics` | Retrieve model evaluation results |
-| GET | `/api/health` | Check API availability |
+| Config / contract | `config/settings.py` | Label rule, features, split, model names, paths. **Change things here only.** |
+| Data | `src/data/` | Loading, constant-sensor removal, engine-level split, rolling-window features |
+| Models | `src/classification/` | Label generator, Logistic Regression / Random Forest / Gradient Boosting, train, evaluate, predict |
+| Evaluation | `src/evaluation/` | Metrics, ROC/AUC, model comparison |
+| Backend | `backend/` | Flask app, routes, services, validation |
+| Frontend | `frontend/` | Dashboard, live prediction, model comparison (Plotly) |
+| Outputs | `artifacts/`, `reports/` | Trained models + `metrics.json` (generated, not committed), figures/tables for the report |
 
-Detailed formats will be documented in [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md).
+## Algorithms
 
----
+- **Logistic Regression**: linear baseline, interpretable, fast.
+- **Random Forest**: many decision trees, handles non-linear sensor interactions, gives feature importance.
+- **Gradient Boosting** (`HistGradientBoostingClassifier`): trees built sequentially to fix earlier mistakes; usually the strongest tabular model.
 
-## Team Organization
+All three use `class_weight="balanced"` because *Approaching Maintenance* is the minority class.
 
-- Classification label generation
-- Classification preprocessing
-- Logistic Regression and Random Forest Classifier
-- Classification evaluation, ROC curves, AUC scores, and prediction pipeline
+## Pipeline rules (do not break these)
 
-### Shared Responsibilities
+- Split by **engine**, never by row.
+- Fit scalers/feature choices on **training engines only** (the Pipeline does it).
+- Select the model on **validation**, report **test** once.
+- Same `build_features()` for training and inference.
+- Never write a performance number in the report that did not come from `metrics.json`.
 
-- Data processing
-- Backend API integration
-- Frontend development
-- Model artifact integration
-- Documentation and presentation
+## Docs
 
----
+[Dataset](docs/DATASET.md) · [API](docs/API_DOCUMENTATION.md) · [Evaluation](docs/MODEL_EVALUATION.md) · [Architecture](docs/ARCHITECTURE.md) · [3-day plan](docs/PLAN_3_DAYS.md) · [Team roles](TEAM_ROLES.md)
 
-## Project Information
-
-- **Domain:** Machine Learning / Predictive Analytics
-- **Dataset:** NASA C-MAPSS FD001
-- **Core task:** Maintenance risk classification
-- **Team size:** 8 members
-- **Development duration:** 2 weeks
-- **Institution:** Horus University
-
-Machina is an academic prototype. Predictions are based on simulated engine degradation data and must not replace professional inspection or certified maintenance procedures.
-
----
-
-*Machina — Predict degradation. Estimate remaining life. Make maintenance smarter.*
+Horus University — Machine Learning course.

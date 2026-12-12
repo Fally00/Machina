@@ -1,34 +1,35 @@
-# Jomana — Data Preparation and Labels
+# Jomana — Random Forest and Model Comparison
 
-## Role
+**Your job:** own the Random Forest model and the comparison of all models. You are part of the ROC/AUC team with Haneen and Remas.
 
-Own dataset preparation, feature processing, and the maintenance-risk label contract for classification.
+## The algorithm
 
-## Responsibilities
+**Random Forest** is 200 decision trees that vote. It handles non-linear sensor interactions and gives feature importance.
 
-- Load the C-MAPSS files and preserve engine/cycle identifiers for grouped processing.
-- Check columns, data types, missing values, and constant or invalid sensor measurements.
-- Define and document the positive and negative maintenance-risk classes with the team.
-- Ensure train, validation, and test features use the same schema.
-- Share prepared inputs and label assumptions with Haneen before model training.
+## Tasks
 
-## Files and Structure
+- [ ] `models/random_forest.py`: `build_model()` returns a Pipeline (scaler + Random Forest, 200 trees, balanced class weights)
+- [ ] Tune depth and minimum leaf size with grouped cross-validation (by engine) and write down the chosen values and their score
+- [ ] Feature importance: top 15 features, with one line on what each sensor is
+- [ ] Ablation experiment: raw sensors only vs raw + rolling features. This is the best story for the report
+- [ ] `comparison.py`: `comparison_table(metrics)` and `best_model(metrics)` from `metrics.json` (pick by **validation** AUC)
+- [ ] With Haneen and Remas: ROC curve + AUC for LR and RF, same split, same positive class
+
+## Files you own
 
 ```text
-Machina/
-├── data/
-│   ├── raw/                            # Original dataset inputs
-│   └── processed/                      # Prepared data outputs
-└── src/
-    ├── data/
-    │   ├── loader.py                  # Jomana: dataset loading
-    │   ├── preprocessing.py           # Jomana: cleaning and transforms
-    │   └── feature_engineering.py     # Jomana: selected model features
-    └── classification/
-        └── label_generator.py         # Jomana + Haneen: label/model contract
+src/classification/models/random_forest.py
+src/evaluation/comparison.py
 ```
 
-## Collaboration
+## Depends on / hands off to
 
-- **Haneen:** Agree on label encoding, feature names, and transformed input shape; review each other's changes to `label_generator.py`.
-- **Remas:** Tell Remas the positive class and validation-label conventions so ROC/AUC calculations use the correct class.
+- Needs: Tamim's parts, Rayan's `settings.py` and features, Haneen's `evaluate_model()`.
+- Gives: Rayan a `build_model()` for `train.py`; the report and the Compare tab get your comparison table.
+- Pairs with Haneen on LR so the two models are compared fairly.
+
+## Due
+
+- Sat night: `build_model()` with default settings (it's small, you can start now)
+- Sun 14:00: tuned + feature importance
+- Sun night: ablation + `comparison.py`

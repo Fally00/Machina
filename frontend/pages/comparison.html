@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Compare models{% endblock %}
+{% block content %}
+<h1>Compare models</h1>
+<p class="muted" id="cfg-line">Loading …</p>
+<div id="status" class="notice" hidden></div>
+
+<section class="panel">
+  <div class="row-between">
+    <h2>Metrics</h2>
+    <select id="split">
+      <option value="validation">Validation (held-out engines)</option>
+      <option value="test" selected>Test (all cycles)</option>
+      <option value="test_last_cycle">Test (last cycle per engine)</option>
+    </select>
+  </div>
+  <div class="table-wrap"><table id="metrics-table"><thead></thead><tbody></tbody></table></div>
+</section>
+
+<section class="grid2">
+  <div class="panel"><h2>ROC curves</h2><div id="roc" class="chart"></div></div>
+  <div class="panel"><h2>Sensitivity to the RUL threshold</h2><div id="sens" class="chart"></div></div>
+</section>
+
+<section class="grid2">
+  <div class="panel"><h2>Confusion matrices</h2><div id="cms" class="cms"></div></div>
+  <div class="panel"><h2>Top features (Random Forest)</h2><div id="fi" class="chart"></div></div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/js/comparison.js"></script>{% endblock %}
