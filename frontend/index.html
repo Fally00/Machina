@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Machina — Predictive Maintenance Overview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page-body" data-page="dashboard">
+  <div class="app-shell">
+    <!-- Dark Telemetry Header -->
+    <header class="telemetry-header">
+      <a class="brand-mark" href="index.html" aria-label="Machina Home">
+        <svg class="brand-mark__icon" width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="1" y="1" width="26" height="26" rx="5" fill="#1E293B" stroke="#38BDF8" stroke-width="1.2"/>
+          <circle cx="14" cy="14" r="7.5" stroke="#22D3EE" stroke-width="1.5"/>
+          <path d="M14 6.5V11M14 17V21.5M6.5 14H11M17 14H21.5M8.7 8.7L11.8 11.8M16.2 16.2L19.3 19.3M19.3 8.7L16.2 11.8M11.8 16.2L8.7 19.3" stroke="#38BDF8" stroke-width="1.4" stroke-linecap="round"/>
+          <circle cx="14" cy="14" r="2.2" fill="#2563EB" stroke="#FFFFFF" stroke-width="1"/>
+        </svg>
+        <div class="brand-mark__text">
+          <span class="brand-mark__title">MACHINA</span>
+          <span class="brand-mark__subtitle">C-MAPSS FD001 · TELEMETRY</span>
+        </div>
+      </a>
+
+      <nav class="nav-tabs" aria-label="Primary Navigation">
+        <a id="nav-tab-dashboard" class="nav-tab nav-tab--active" href="index.html" aria-current="page">Dashboard</a>
+        <a id="nav-tab-predict" class="nav-tab" href="predict.html">Predict</a>
+        <a id="nav-tab-compare" class="nav-tab" href="compare.html">Compare</a>
+      </nav>
+
+      <div class="header-status">
+        <span id="api-health-badge" class="status-badge status-badge--healthy" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="api-health-text">API HEALTHY · :5000</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- Main Workspace (Desktop 1440px container) -->
+    <main class="main-workspace">
+      <!-- System Error / Empty State Banner (toggled by JS on 404/503/500) -->
+      <div id="system-alert" class="alert-banner alert-banner--caution" role="alert" hidden>
+        <div class="alert-banner__content">
+          <span id="system-alert-title" class="alert-banner__title">404 · MODELS NOT TRAINED</span>
+          <p id="system-alert-message" class="alert-banner__description">
+            No serialized models found in artifacts/models/. Run <code>python -m src.classification.train</code> to train all 3 classifiers.
+          </p>
+        </div>
+        <button id="system-alert-retry" class="btn btn--secondary" type="button">Retry</button>
+      </div>
+
+      <!-- Page Intro Header -->
+      <section class="page-header" aria-labelledby="dashboard-page-title">
+        <div class="page-header__left">
+          <div class="page-header__title-row">
+            <h1 id="dashboard-page-title" class="page-title">Predictive Maintenance Overview</h1>
+            <span id="dashboard-data-badge" class="status-badge status-badge--caution">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="dashboard-data-badge-text">DEMO DATA · PRE-TRAINING</span>
+            </span>
+          </div>
+          <p id="dashboard-subtitle" class="page-subtitle">
+            Binary turbofan risk classification (Normal vs. Approaching Maintenance) · Positive class: RUL ≤ 30 cycles
+          </p>
+        </div>
+
+        <div class="page-header__actions">
+          <a id="open-predictor-btn" class="btn btn--primary" href="predict.html">Open Live Predictor →</a>
+        </div>
+      </section>
+
+      <!-- 4-Up KPI Summary Grid -->
+      <section id="overview-kpis" class="kpi-grid" aria-label="System Key Performance Indicators">
+        <article id="kpi-card-best-model" class="kpi-card">
+          <div class="kpi-card__top">
+            <span class="eyebrow">BEST MODEL (VAL AUC)</span>
+            <span class="kpi-card__bar kpi-card__bar--primary" aria-hidden="true"></span>
+          </div>
+          <div id="kpi-best-model-value" class="kpi-card__value">0.984</div>
+          <p id="kpi-best-model-meta" class="kpi-card__meta">Gradient Boosting · Selected on Val</p>
+        </article>
+
+        <article id="kpi-card-rule" class="kpi-card">
+          <div class="kpi-card__top">
+            <span class="eyebrow">MAINTENANCE RULE</span>
+            <span class="kpi-card__bar kpi-card__bar--caution" aria-hidden="true"></span>
+          </div>
+          <div id="kpi-rul-threshold-value" class="kpi-card__value">RUL ≤ 30</div>
+          <p id="kpi-rul-threshold-meta" class="kpi-card__meta">Positive label · Rolling window = 10</p>
+        </article>
+
+        <article id="kpi-card-dataset" class="kpi-card">
+          <div class="kpi-card__top">
+            <span class="eyebrow">DATASET SCOPE</span>
+            <span class="kpi-card__bar kpi-card__bar--telemetry" aria-hidden="true"></span>
+          </div>
+          <div id="kpi-dataset-scope-value" class="kpi-card__value">100 / 100</div>
+          <p id="kpi-dataset-scope-meta" class="kpi-card__meta">FD001 Train / Test engines (engine split)</p>
+        </article>
+
+        <article id="kpi-card-models" class="kpi-card">
+          <div class="kpi-card__top">
+            <span class="eyebrow">CLASSIFIERS READY</span>
+            <span class="kpi-card__bar kpi-card__bar--normal" aria-hidden="true"></span>
+          </div>
+          <div id="kpi-models-ready-value" class="kpi-card__value">3 / 3</div>
+          <p id="kpi-models-ready-meta" class="kpi-card__meta">LR · RF · HistGB (class_weight=balanced)</p>
+        </article>
+      </section>
+
+      <!-- Classifier Performance Summary Table Card -->
+      <section id="summary-table-card" class="card" aria-labelledby="summary-table-title">
+        <div class="card-header">
+          <div class="card-header__titles">
+            <h2 id="summary-table-title" class="card-title">Classifier Performance Summary</h2>
+            <p class="card-subtitle">Source: GET /api/metrics · Models ranked on validation AUC, reported once on test split</p>
+          </div>
+
+          <div id="dashboard-split-tabs" class="segmented-control" role="tablist" aria-label="Evaluation Split">
+            <button id="split-btn-validation" class="segmented-btn is-active" type="button" role="tab" aria-selected="true" data-split="validation">Validation</button>
+            <button id="split-btn-test" class="segmented-btn" type="button" role="tab" aria-selected="false" data-split="test">Test (All)</button>
+            <button id="split-btn-test-last" class="segmented-btn" type="button" role="tab" aria-selected="false" data-split="test_last_cycle">Test (Last Cycle)</button>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table id="dashboard-metrics-table" class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Model</th>
+                <th scope="col">AUC</th>
+                <th scope="col">Accuracy</th>
+                <th scope="col">Precision</th>
+                <th scope="col">Recall</th>
+                <th scope="col">F1 Score</th>
+                <th scope="col">Selection Role</th>
+              </tr>
+            </thead>
+            <tbody id="dashboard-metrics-tbody">
+              <tr class="table-row--highlight" data-model="gradient_boosting">
+                <td class="cell-model">Gradient Boosting (HistGB)</td>
+                <td class="cell-metric cell-metric--accent">0.984</td>
+                <td class="cell-metric">0.942</td>
+                <td class="cell-metric">0.879</td>
+                <td class="cell-metric">0.931</td>
+                <td class="cell-metric">0.904</td>
+                <td>
+                  <span class="status-badge status-badge--winner">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span>BEST VAL AUC</span>
+                  </span>
+                </td>
+              </tr>
+              <tr data-model="random_forest">
+                <td class="cell-model">Random Forest (200 trees)</td>
+                <td class="cell-metric">0.979</td>
+                <td class="cell-metric">0.935</td>
+                <td class="cell-metric">0.862</td>
+                <td class="cell-metric">0.918</td>
+                <td class="cell-metric">0.889</td>
+                <td>
+                  <span class="status-badge status-badge--neutral">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span>DEFAULT DEMO · FEATURE IMP</span>
+                  </span>
+                </td>
+              </tr>
+              <tr data-model="logistic_regression">
+                <td class="cell-model">Logistic Regression</td>
+                <td class="cell-metric">0.961</td>
+                <td class="cell-metric">0.912</td>
+                <td class="cell-metric">0.818</td>
+                <td class="cell-metric">0.905</td>
+                <td class="cell-metric">0.859</td>
+                <td>
+                  <span class="status-badge status-badge--neutral">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span>LINEAR BASELINE</span>
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Pipeline Overview 3-Column Strip -->
+      <section id="pipeline-summary" class="pipeline-grid" aria-label="ML Pipeline Architecture Contracts">
+        <article class="card card--compact">
+          <span class="code-eyebrow">01 · ENGINE-LEVEL SPLIT</span>
+          <h3 class="card-title">Zero Data Leakage</h3>
+          <p class="card-body-sm">
+            80/20 train-validation split by engine ID + 4-part balanced CV folds. Scaler &amp; sensor selection fit on training engines only.
+          </p>
+        </article>
+
+        <article class="card card--compact">
+          <span class="code-eyebrow">02 · ROLLING TELEMETRY</span>
+          <h3 class="card-title">Window = 10 Cycles</h3>
+          <p class="card-body-sm">
+            Constant FD001 sensors &amp; noise settings dropped. Each cycle encodes kept sensors, 10-cycle rolling mean/std, and cycle index.
+          </p>
+        </article>
+
+        <article class="card card--compact">
+          <span class="code-eyebrow">03 · RECALL-FOCUSED RISK</span>
+          <h3 class="card-title">Balanced Class Weights</h3>
+          <p class="card-body-sm">
+            Approaching Maintenance (RUL ≤ 30) is the minority positive class. Missing an imminent failure costs more than a false alarm.
+          </p>
+        </article>
+      </section>
+    </main>
+
+    <!-- Footer Disclaimer -->
+    <footer class="site-footer">
+      <p class="site-footer__copy">MACHINA · Horus University Machine Learning Course · Simulated NASA C-MAPSS FD001 dataset.</p>
+      <p class="site-footer__disclaimer">Academic prototype only — not a certified aviation maintenance system.</p>
+    </footer>
+  </div>
+
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
