@@ -5,6 +5,7 @@ from sklearn.base import clone
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import GroupKFold
 
+from config import settings as S
 from src.evaluation.metrics import classification_metrics, roc_points
 
 
@@ -12,11 +13,11 @@ def _positive_probabilities(model, X):
     if not hasattr(model, "predict_proba"):
         raise ValueError("Model must support predict_proba.")
 
-    classes = np.asarray(getattr(model, "classes_", [0, 1]))
-    idx = np.where(classes == 1)[0]
+    classes = np.asarray(getattr(model, "classes_", [S.LABEL_NEGATIVE, S.LABEL_POSITIVE]))
+    idx = np.where(classes == S.LABEL_POSITIVE)[0]
 
     if len(idx) != 1:
-        raise ValueError("Model must contain class 1.")
+        raise ValueError(f"Model must contain positive class {S.LABEL_POSITIVE}.")
 
     probs = np.asarray(model.predict_proba(X), dtype=float)
 
@@ -26,7 +27,7 @@ def _positive_probabilities(model, X):
     return probs[:, idx[0]]
 
 
-def evaluate_model(model, X, y, threshold=0.5):
+def evaluate_model(model, X, y, threshold=S.DECISION_THRESHOLD):
     y_true = np.asarray(y).reshape(-1).astype(int)
 
     if len(X) != len(y_true):
@@ -39,7 +40,7 @@ def evaluate_model(model, X, y, threshold=0.5):
     return result
 
 
-def grouped_cv_auc(model, X, y, groups, n_splits=5):
+def grouped_cv_auc(model, X, y, groups, n_splits=S.CV_FOLDS):
     y = np.asarray(y).reshape(-1).astype(int)
     groups = np.asarray(groups).reshape(-1)
 

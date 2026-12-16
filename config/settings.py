@@ -18,8 +18,11 @@ PROCESSED_DIR = DATA_DIR / "processed"
 ARTIFACTS_DIR = REPO_ROOT / "artifacts"
 MODELS_DIR = ARTIFACTS_DIR / "models" / "classification"  # one .joblib per model
 PREPROCESSORS_DIR = ARTIFACTS_DIR / "preprocessors"
+METRICS_DIR = ARTIFACTS_DIR / "metrics"
 FEATURE_CONFIG_FILE = PREPROCESSORS_DIR / "feature_config.json"  # kept sensors + window
-METRICS_FILE = ARTIFACTS_DIR / "metrics" / "metrics.json"  # what the API and the report read
+METRICS_FILE = METRICS_DIR / "metrics.json"  # what the API and the report read
+
+FRONTEND_DIR = REPO_ROOT / "frontend"
 
 REPORTS_DIR = REPO_ROOT / "reports"
 FIGURES_DIR = REPORTS_DIR / "figures"
@@ -69,7 +72,7 @@ USE_ROLLING_FEATURES = True  # False = raw sensors only (ablation experiment)
 ROLLING_MEAN_SUFFIX = "_mean"
 ROLLING_STD_SUFFIX = "_std"
 # Per cycle the models get: kept sensors + their rolling mean/std over WINDOW + cycle.
-# Scaling is not set here: every Pipeline in src/classification/models.py owns its
+# Scaling is not set here: every Pipeline in src/classification/models/ owns its
 # StandardScaler, so it is fitted on training data only.
 USE_OPERATING_SETTINGS = False  # setting_1..3 carry no signal in FD001
 
