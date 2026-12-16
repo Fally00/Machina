@@ -9,7 +9,7 @@ from __future__ import annotations
 from flask import Flask, jsonify, send_from_directory
 from werkzeug.exceptions import HTTPException
 
-from backend.routes import classification, health, models, overview
+from backend.routes import api
 from src.utils import paths
 from src.utils.errors import (
     DatasetMissingError,
@@ -18,16 +18,18 @@ from src.utils.errors import (
     ValidationError,
 )
 
+_ERROR_STATUS = {
+    ValidationError: 400,
+    NotTrainedError: 404,
+    UnknownEngineError: 404,
+    DatasetMissingError: 503,
+}
+
 
 def create_app() -> Flask:
     app = Flask(__name__, static_folder=None)
     app.json.sort_keys = False
-
-    app.register_blueprint(health.blueprint)
-    app.register_blueprint(overview.blueprint)
-    app.register_blueprint(models.blueprint)
-    app.register_blueprint(classification.blueprint)
-
+    app.register_blueprint(api)
     _register_error_handlers(app)
     _register_frontend(app)
     return app
@@ -38,28 +40,18 @@ def _error(status: int, message: str):
 
 
 def _register_error_handlers(app: Flask) -> None:
-    @app.errorhandler(ValidationError)
-    def bad_request(error: ValidationError):
-        return _error(400, str(error))
-
-    @app.errorhandler(NotTrainedError)
-    def not_trained(error: NotTrainedError):
-        return _error(404, str(error))
-
-    @app.errorhandler(UnknownEngineError)
-    def unknown_engine(error: UnknownEngineError):
-        return _error(404, str(error))
-
-    @app.errorhandler(DatasetMissingError)
-    def dataset_missing(error: DatasetMissingError):
-        return _error(503, str(error))
+    for exc_type, status in _ERROR_STATUS.items():
+        app.register_error_handler(
+            exc_type,
+            lambda err, code=status: _error(code, str(err)),
+        )
 
     @app.errorhandler(404)
-    def not_found(error):
+    def not_found(_error):
         return _error(404, "unknown route")
 
     @app.errorhandler(405)
-    def not_allowed(error):
+    def not_allowed(_error):
         return _error(405, "method not allowed for this route")
 
     @app.errorhandler(Exception)
@@ -71,7 +63,7 @@ def _register_error_handlers(app: Flask) -> None:
 
 
 def _register_frontend(app: Flask) -> None:
-    """Serve frontend/ as plain static files, so index.html can link style.css by name."""
+    """Serve frontend/ as plain static files."""
     frontend = paths.frontend_dir()
 
     @app.get("/")

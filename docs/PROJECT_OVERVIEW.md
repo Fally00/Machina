@@ -15,23 +15,23 @@ The project has two complementary prediction tasks:
 2. Clean sensor data and prepare features.
 3. Generate maintenance-risk labels.
 4. Train and evaluate classification models.
-6. Serialize the selected preprocessing objects and trained models.
-7. Expose predictions through Flask API routes.
-8. Present predictions and model metrics through the web interface.
+5. Serialize the selected preprocessing objects and trained models.
+6. Expose predictions through Flask API routes.
+7. Present predictions and model metrics through the web interface.
 
 ## System Components
 
 ### Data and Machine Learning
 
-The `src/data` package handles loading, preprocessing, feature engineering, and label generation. The `src/classification` package contains the model pipelines. Shared evaluation logic belongs in `src/evaluation`, while reusable path and input-validation functions belong in `src/utils`.
+The `src/data` package handles loading, engine-level splitting, preprocessing, and feature engineering. The `src/classification` package contains label generation, the model registry and algorithm pipelines (`src/classification/models/`), training, evaluation, and prediction. Shared evaluation logic belongs in `src/evaluation`, while reusable error types, path helpers, and input-validation functions belong in `src/utils`.
 
 ### Backend
 
-The Flask application in `backend/app.py` initializes the web and API services. Route modules validate requests and coordinate prediction or metrics operations. Service modules contain reusable backend logic, while request schemas define incoming API contracts.
+The Flask application in `backend/app.py` registers the API blueprint in `backend/routes.py`, serves the static frontend, and maps domain errors to JSON responses. `backend/metrics.py` reads and caches `metrics.json` for dashboard and metadata endpoints.
 
 ### Frontend
 
-The `frontend/templates` directory contains server-rendered pages. The `frontend/static` directory contains CSS, JavaScript, images, and icons.
+The `frontend/` directory contains static HTML pages (`index.html`, `predict.html`, `compare.html`), the stylesheet (`style.css`), and modular JavaScript (`api.js`, `charts.js`, `app.js`) served directly by Flask.
 
 ### Artifacts and Reports
 

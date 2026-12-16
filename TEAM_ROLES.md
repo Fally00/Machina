@@ -10,7 +10,7 @@ Rayan is team leader. **One owner per file.** If you need a change in someone el
 | [Jomana](docs/Roles/Jomana.md) | Random Forest + model comparison (ROC/AUC team) | `src/classification/models/random_forest.py`, `src/evaluation/comparison.py` |
 | [Remas](docs/Roles/Remas.md) | ROC/AUC + metric functions + figures (ROC/AUC team), helps on both LR and RF | `src/evaluation/metrics.py`, `reports/figures/` |
 | [Omar Tarek](docs/Roles/Omar_Tarek.md) | Gradient Boosting | `src/classification/models/gradient_boosting.py` |
-| [Abdelrahman](docs/Roles/Abdelrahman.md) | Frontend: the one page and its logic | `frontend/index.html`, `frontend/app.js` |
+| [Abdelrahman](docs/Roles/Abdelrahman.md) | Frontend: pages and application logic | `frontend/index.html`, `frontend/predict.html`, `frontend/compare.html`, `frontend/app.js` |
 | [Basouny](docs/Roles/Basouny.md) | Frontend support: styling and charts. **Never touches the API.** | `frontend/style.css`, `frontend/charts.js` |
 
 ## Who works on which algorithm

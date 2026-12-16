@@ -28,12 +28,12 @@ Machina/
 │   │       ├── random_forest.py        # Jomana
 │   │       └── gradient_boosting.py    # Omar Tarek
 │   ├── evaluation/               # metrics (Remas), comparison (Jomana)
-│   └── utils/                    # paths, validation
-├── backend/                      # Flask: app, routes, services, schemas (Rayan)
-├── frontend/                     # ONE page, 5 files
-│   ├── index.html  app.js        # Abdelrahman
-│   ├── style.css  charts.js      # Basouny
-│   └── api.js                    # Rayan
+│   └── utils/                    # errors, paths, validation
+├── backend/                      # Flask: app.py, routes.py, metrics.py (Rayan)
+├── frontend/                     # Dashboard, Predict, Compare static web app
+│   ├── index.html  predict.html  compare.html  app.js  # Abdelrahman
+│   ├── style.css  charts.js                            # Basouny
+│   └── api.js                                          # Rayan
 ├── artifacts/                    # generated: models, preprocessors, metrics
 ├── reports/{figures,results}/
 └── run.py

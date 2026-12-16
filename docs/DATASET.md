@@ -41,10 +41,10 @@ The training engines are split into **4 parts** (`data/processed/part_1.csv` …
 
 | Part | Engines | Rows |
 |---|---|---|
-| 1 | | |
-| 2 | | |
-| 3 | | |
-| 4 | | |
+| 1 | 25 | 5,155 |
+| 2 | 25 | 5,159 |
+| 3 | 25 | 5,159 |
+| 4 | 25 | 5,158 |
 
 ## Licensing
 

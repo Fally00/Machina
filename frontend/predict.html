@@ -46,97 +46,75 @@
       <!-- System Alert Banner (400 / 404 / 503 / 500) -->
       <div id="system-alert" class="alert-banner alert-banner--risk" role="alert" hidden>
         <div class="alert-banner__content">
-          <span id="system-alert-title" class="alert-banner__title">400 · INVALID REQUEST</span>
-          <p id="system-alert-message" class="alert-banner__description">
-            Sensor reading is missing or non-numeric. Verify all features from GET /api/features.
-          </p>
+          <span id="system-alert-title" class="alert-banner__title">ERROR</span>
+          <p id="system-alert-message" class="alert-banner__description"></p>
         </div>
         <button id="system-alert-retry" class="btn btn--secondary" type="button">Dismiss</button>
       </div>
 
-      <!-- Page Header + Mode A / Mode B Switcher -->
+      <!-- Page Header -->
       <section class="page-header" aria-labelledby="predict-page-title">
         <div class="page-header__left">
           <h1 id="predict-page-title" class="page-title">Engine Maintenance Risk Predictor</h1>
           <p class="page-subtitle">
-            Select a classifier and scrub any FD001 test engine's cycle age to inspect risk escalation (POST /api/predict/risk)
+            Pick a classifier and any FD001 test engine, then scrub its operating cycle to compare predicted risk against true remaining life (RUL ≤ 30)
           </p>
-        </div>
-
-        <div id="predict-mode-tabs" class="segmented-control" role="tablist" aria-label="Prediction Input Mode">
-          <button id="mode-btn-demo" class="segmented-btn is-active" type="button" role="tab" aria-selected="true" data-mode="demo">Demo Test Engine</button>
-          <button id="mode-btn-custom" class="segmented-btn" type="button" role="tab" aria-selected="false" data-mode="custom">Custom Readings</button>
         </div>
       </section>
 
-      <!-- Top Two-Column Grid: Controls (400px) + Verdict Result (flex fill) -->
+      <!-- Top Two-Column Grid: Controls + Verdict Result -->
       <section class="predict-grid" aria-label="Prediction Controls and Result">
-        <!-- Left Panel: Inference Parameters -->
         <form id="predict-form" class="card predict-controls" novalidate>
-          <h2 class="card-title">Inference Parameters</h2>
+          <h2 class="card-title">Inspection Controls</h2>
 
           <div class="form-field">
             <label class="eyebrow" for="model-select">CLASSIFICATION MODEL</label>
             <select id="model-select" name="model" class="form-select">
               <option value="random_forest" selected>Random Forest (default)</option>
-              <option value="gradient_boosting">Gradient Boosting (HistGB)</option>
+              <option value="gradient_boosting">Gradient Boosting</option>
               <option value="logistic_regression">Logistic Regression</option>
             </select>
           </div>
 
-          <!-- Mode A: Demo Engine Selection & Cycle Slider -->
-          <div id="mode-demo-fields" class="mode-panel">
-            <div class="form-field">
-              <label class="eyebrow" for="engine-select">FD001 TEST ENGINE</label>
-              <select id="engine-select" name="engine_id" class="form-select">
-                <option value="12" selected>Engine #12 · 192 total cycles</option>
-              </select>
-            </div>
-
-            <div class="slider-field">
-              <div class="slider-field__header">
-                <label class="eyebrow" for="cycle-slider">ENGINE AGE (UP TO CYCLE)</label>
-                <span id="cycle-readout" class="slider-field__value">168 / 192</span>
-              </div>
-              <input id="cycle-slider" name="up_to_cycle" class="range-slider" type="range" min="1" max="192" value="168">
-              <div id="cycle-ticks" class="slider-field__ticks" aria-hidden="true">
-                <span id="cycle-tick-min">Cycle 1</span>
-                <span id="cycle-tick-q1">64</span>
-                <span id="cycle-tick-q2">128</span>
-                <span id="cycle-tick-max">192</span>
-              </div>
-            </div>
+          <div class="form-field">
+            <label class="eyebrow" for="engine-select">FD001 TEST ENGINE</label>
+            <select id="engine-select" name="engine_id" class="form-select">
+              <option value="31" selected>Loading engines...</option>
+            </select>
           </div>
 
-          <!-- Mode B: Custom Sensor Readings (hidden by default; populated from GET /api/features) -->
-          <div id="mode-custom-fields" class="mode-panel" hidden>
-            <div class="custom-cycles-header">
-              <span class="eyebrow">CUSTOM SENSOR CYCLES (OLDEST → NEWEST)</span>
-              <button id="add-cycle-row-btn" class="btn btn--ghost" type="button">+ Add Cycle</button>
+          <div class="slider-field">
+            <div class="slider-field__header">
+              <label class="eyebrow" for="cycle-slider">INSPECT AT CYCLE</label>
+              <span id="cycle-readout" class="slider-field__value">—</span>
             </div>
-            <div id="custom-cycles-container" class="custom-cycles-list">
-              <!-- Populated dynamically from /api/features -->
+            <input id="cycle-slider" name="up_to_cycle" class="range-slider" type="range" min="1" max="100" value="100">
+            <div id="cycle-ticks" class="slider-field__ticks" aria-hidden="true">
+              <span id="cycle-tick-min">Cycle 1</span>
+              <span id="cycle-tick-q1">—</span>
+              <span id="cycle-tick-q2">—</span>
+              <span id="cycle-tick-max">—</span>
             </div>
           </div>
 
           <div class="form-actions">
             <button id="run-prediction-btn" class="btn btn--primary" type="submit">Run Prediction</button>
-            <button id="reset-cycle-btn" class="btn btn--secondary" type="button">Reset Cycle</button>
+            <button id="reset-cycle-btn" class="btn btn--secondary" type="button">Jump to Latest</button>
           </div>
 
-          <p id="predict-endpoint-hint" class="endpoint-hint">Endpoint: POST /api/predict/risk · Mode A</p>
+          <p class="endpoint-hint">POST /api/predict/risk · Click any point on the chart below to jump directly to that cycle</p>
         </form>
 
         <!-- Right Panel: Verdict Card -->
         <section id="verdict-card" class="card predict-verdict" aria-live="polite" aria-labelledby="verdict-headline">
           <div class="verdict-header">
             <div class="verdict-header__titles">
-              <span id="verdict-context" class="eyebrow">RISK VERDICT · ENGINE #12 AT CYCLE 168</span>
-              <h2 id="verdict-headline" class="card-title">Maintenance Intervention Recommended</h2>
+              <span id="verdict-context" class="eyebrow">RISK VERDICT</span>
+              <h2 id="verdict-headline" class="card-title">Loading prediction...</h2>
             </div>
-            <span id="verdict-badge" class="status-badge status-badge--risk">
+            <span id="verdict-badge" class="status-badge status-badge--neutral">
               <span class="status-dot" aria-hidden="true"></span>
-              <span id="verdict-badge-text">APPROACHING MAINTENANCE</span>
+              <span id="verdict-badge-text">PENDING</span>
             </span>
           </div>
 
@@ -144,18 +122,16 @@
           <div class="risk-gauge-box">
             <div class="risk-gauge-box__readout">
               <div class="risk-gauge-box__primary">
-                <span class="eyebrow">P(APPROACHING MAINTENANCE)</span>
-                <div id="verdict-probability" class="kpi-hero kpi-hero--risk">87.4%</div>
+                <span class="eyebrow">PREDICTED FAILURE RISK · P(RUL ≤ 30)</span>
+                <div id="verdict-probability" class="kpi-hero">—</div>
               </div>
-              <p id="verdict-cutoff-note" class="risk-gauge-box__cutoff">
-                Decision cutoff: 50.0% · P(Normal): 12.6%
-              </p>
+              <p id="verdict-cutoff-note" class="risk-gauge-box__cutoff">Alert cutoff: 50.0%</p>
             </div>
 
-            <div class="risk-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="87" aria-label="Approaching Maintenance Probability">
+            <div class="risk-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Approaching Maintenance Probability">
               <div class="risk-bar__track">
-                <div id="risk-bar-fill" class="risk-bar__fill risk-bar__fill--risk" style="width: 87.4%;"></div>
-                <div class="risk-bar__threshold" title="50% Decision Cutoff" aria-hidden="true"></div>
+                <div id="risk-bar-fill" class="risk-bar__fill risk-bar__fill--normal" style="width: 0%;"></div>
+                <div class="risk-bar__threshold" title="50% Alert Cutoff" aria-hidden="true"></div>
               </div>
             </div>
           </div>
@@ -163,27 +139,25 @@
           <!-- 3-Up Result Metadata -->
           <div class="result-meta-grid">
             <div class="meta-box">
-              <span class="eyebrow">CONFIDENCE</span>
-              <span id="verdict-confidence" class="meta-box__value">87.4%</span>
+              <span class="eyebrow">MODEL CONFIDENCE</span>
+              <span id="verdict-confidence" class="meta-box__value">—</span>
             </div>
             <div class="meta-box">
-              <span class="eyebrow">CYCLES USED</span>
-              <span id="verdict-cycles-used" class="meta-box__value">168 cycles</span>
+              <span class="eyebrow">CYCLES ANALYZED</span>
+              <span id="verdict-cycles-used" class="meta-box__value">—</span>
             </div>
             <div class="meta-box">
-              <span class="eyebrow">MODEL USED</span>
-              <span id="verdict-model-used" class="meta-box__value">random_forest</span>
+              <span class="eyebrow">MODEL</span>
+              <span id="verdict-model-used" class="meta-box__value">—</span>
             </div>
           </div>
 
-          <!-- Ground Truth Verification (Mode A Only) -->
+          <!-- Ground Truth Verification -->
           <div id="ground-truth-well" class="ground-truth-well">
-            <span id="ground-truth-summary" class="ground-truth-well__text">
-              GROUND TRUTH · True RUL: 18 cyc · True Label: Approaching Maintenance
-            </span>
-            <span id="ground-truth-badge" class="status-badge status-badge--normal">
+            <span id="ground-truth-summary" class="ground-truth-well__text">GROUND TRUTH · —</span>
+            <span id="ground-truth-badge" class="status-badge status-badge--neutral">
               <span class="status-dot" aria-hidden="true"></span>
-              <span id="ground-truth-badge-text">MATCH ✓</span>
+              <span id="ground-truth-badge-text">—</span>
             </span>
           </div>
         </section>
@@ -193,53 +167,34 @@
       <section id="trajectory-card" class="card" aria-labelledby="trajectory-title">
         <div class="card-header">
           <div class="card-header__titles">
-            <h2 id="trajectory-title" class="card-title">Engine #12 — Risk Probability Trajectory Over Life</h2>
-            <p class="card-subtitle">
-              P(Approaching Maintenance) across every operating cycle · Vertical marker tracks current slider position
+            <h2 id="trajectory-title" class="card-title">Risk Trajectory Over Engine Life</h2>
+            <p id="trajectory-summary" class="card-subtitle">
+              Comparing the model's predicted risk curve against the engine's actual RUL ≤ 30 maintenance window
             </p>
           </div>
-          <span class="status-badge status-badge--neutral">
+          <span id="trajectory-agreement-badge" class="status-badge status-badge--neutral">
             <span class="status-dot" aria-hidden="true"></span>
-            <span>ID: #trajectory · Plotly</span>
+            <span id="trajectory-agreement-text">LOADING...</span>
           </span>
         </div>
 
         <div id="trajectory" class="chart-container chart-container--trajectory" aria-label="Engine risk probability trajectory chart"></div>
-      </section>
 
-      <!-- Secondary States / Mode B Reference Row -->
-      <section class="predict-secondary-grid" aria-label="Prediction Reference States">
-        <article id="normal-state-preview" class="card card--compact">
-          <div class="card-header">
-            <h3 class="card-title">Normal Engine State Preview (Cycle 45)</h3>
-            <span class="status-badge status-badge--normal">
-              <span class="status-dot" aria-hidden="true"></span>
-              <span>NORMAL</span>
-            </span>
+        <!-- Plain-English Reading Guide -->
+        <div class="chart-guide" aria-label="How to read this chart">
+          <div class="chart-guide__item">
+            <span class="chart-guide__swatch chart-guide__swatch--line" aria-hidden="true"></span>
+            <span><strong>Purple curve:</strong> Model's risk score (0–100%) at each cycle.</span>
           </div>
-          <p id="normal-preview-summary" class="data-line data-line--normal">
-            P(Risk): 6.2% · Confidence: 93.8% · True RUL: 141 cyc (Match ✓)
-          </p>
-          <div class="risk-bar risk-bar--sm" aria-hidden="true">
-            <div class="risk-bar__track">
-              <div class="risk-bar__fill risk-bar__fill--normal" style="width: 6.2%;"></div>
-              <div class="risk-bar__threshold"></div>
-            </div>
+          <div class="chart-guide__item">
+            <span class="chart-guide__swatch chart-guide__swatch--cutoff" aria-hidden="true"></span>
+            <span><strong>Dashed 50% line:</strong> Crossing above this triggers an <em>Approaching Maintenance</em> alert.</span>
           </div>
-        </article>
-
-        <article id="mode-b-info-card" class="card card--compact">
-          <div class="card-header">
-            <h3 class="card-title">Custom Sensor Payload (Mode B)</h3>
-            <span class="status-badge status-badge--neutral">
-              <span class="status-dot" aria-hidden="true"></span>
-              <span>GET /api/features</span>
-            </span>
+          <div class="chart-guide__item">
+            <span class="chart-guide__swatch chart-guide__swatch--zone" aria-hidden="true"></span>
+            <span><strong>Shaded red zone:</strong> True ground-truth danger window (RUL ≤ 30). An ideal model crosses 50% right at its left edge.</span>
           </div>
-          <p id="mode-b-sensor-list" class="card-body-sm">
-            Supports oldest-to-newest cycles[] array with active FD001 sensors (s_2, s_3, s_4, s_7, s_8, s_9, s_11, s_12, s_13, s_14, s_15, s_17, s_20, s_21) for rolling window inference.
-          </p>
-        </article>
+        </div>
       </section>
     </main>
 

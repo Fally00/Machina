@@ -142,24 +142,36 @@
       <section class="charts-grid-2" aria-label="ROC and Threshold Sensitivity Charts">
         <article id="roc-card" class="card card--chart">
           <div class="card-header">
-            <h2 class="card-title">ROC Curves &amp; AUC</h2>
-            <span class="status-badge status-badge--neutral">
-              <span class="status-dot" aria-hidden="true"></span>
-              <span>ID: #roc</span>
-            </span>
+            <div class="card-header__titles">
+              <h2 class="card-title">ROC Curves &amp; AUC</h2>
+              <p class="card-subtitle">Closer to the top-left corner means more failures caught with fewer false alarms</p>
+            </div>
+            <div id="roc-zoom-tabs" class="segmented-control segmented-control--sm" role="tablist" aria-label="ROC Zoom View">
+              <button class="segmented-btn is-active" type="button" role="tab" aria-selected="true" data-zoom="zoomed">Zoom Top-Left</button>
+              <button class="segmented-btn" type="button" role="tab" aria-selected="false" data-zoom="full">Full (0–1)</button>
+            </div>
           </div>
           <div id="roc" class="chart-container chart-container--md" aria-label="ROC Curves and AUC comparison chart"></div>
+          <p class="chart-caption">
+            <strong>How to read:</strong> All three classifiers score ~0.99 AUC, so they hug the top-left corner. Use <em>Zoom Top-Left</em> to separate the curves clearly; the dashed diagonal in <em>Full</em> view represents random guessing (0.50).
+          </p>
         </article>
 
         <article id="sensitivity-card" class="card card--chart">
           <div class="card-header">
-            <h2 class="card-title">Threshold Sensitivity (RUL ≤ 20 / 30 / 50)</h2>
-            <span class="status-badge status-badge--neutral">
+            <div class="card-header__titles">
+              <h2 class="card-title">Threshold Sensitivity (RUL ≤ 20 / 30 / 50)</h2>
+              <p class="card-subtitle">How early we warn before failure changes precision vs. recall</p>
+            </div>
+            <span id="sensitivity-model-badge" class="status-badge status-badge--winner">
               <span class="status-dot" aria-hidden="true"></span>
-              <span>ID: #sensitivity</span>
+              <span id="sensitivity-model-badge-text">BEST MODEL</span>
             </span>
           </div>
           <div id="sensitivity" class="chart-container chart-container--md" aria-label="RUL threshold sensitivity comparison chart"></div>
+          <p class="chart-caption">
+            <strong>How to read:</strong> Tighter warning windows (<strong>RUL ≤ 20</strong>) catch near-failure cycles with higher AUC/Recall, while wider windows (<strong>RUL ≤ 50</strong>) give earlier notice with higher Precision. <strong>RUL ≤ 30</strong> is our active balanced rule.
+          </p>
         </article>
       </section>
 
@@ -169,16 +181,19 @@
           <div class="card-header__titles">
             <h2 id="importance-title" class="card-title">Top Predictive Sensor Features (Random Forest Importance)</h2>
             <p class="card-subtitle">
-              Top rolling &amp; raw FD001 telemetry features driving Approaching Maintenance predictions
+              Which physical engine measurements drive maintenance warnings — comparing 10-cycle rolling trends vs. raw single-cycle readings
             </p>
           </div>
-          <span class="status-badge status-badge--neutral">
+          <span id="importance-summary-badge" class="status-badge status-badge--winner">
             <span class="status-dot" aria-hidden="true"></span>
-            <span>ID: #importance · Top Features</span>
+            <span id="importance-summary-badge-text">TOP 15 FEATURES</span>
           </span>
         </div>
 
         <div id="importance" class="chart-container chart-container--importance" aria-label="Top predictive sensor feature importance chart"></div>
+        <p class="chart-caption">
+          <strong>How to read:</strong> Each bar shows a feature's share of total decision importance. <strong>Purple bars</strong> are 10-cycle rolling averages (capturing gradual wear trends); <strong>amber bars</strong> are raw single-cycle sensor values.
+        </p>
       </section>
     </main>
 

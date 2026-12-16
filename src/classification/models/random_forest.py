@@ -40,7 +40,7 @@ SENSOR_DESCRIPTIONS = {
 }
 
 
-def build_model(max_depth=None, min_samples_leaf=1):
+def build_model(max_depth=12, min_samples_leaf=5):
     """Pipeline = StandardScaler + RandomForest (200 trees, balanced weights)."""
     return Pipeline([
         ("scaler", StandardScaler()),

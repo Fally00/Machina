@@ -4,14 +4,14 @@ Rayan is team leader. **One owner per file.** If you need a change in someone el
 
 | Member | Owns | Files |
 |---|---|---|
-| [Rayan](docs/Roles/Rayan.md) | API + backend + everything left over (config, labels, features, training glue, prediction, report) | `config/`, `backend/`, `run.py`, `frontend/api.js`, `src/utils/`, `src/classification/{label_generator,train,predict}.py`, `src/classification/models/__init__.py`, `src/data/{preprocessing,feature_engineering}.py` |
-| [Tamim](docs/Roles/Tamim.md) | Find the dataset, load it, split it into 4 equal parts | `src/data/loader.py`, `src/data/split_dataset.py` |
-| [Haneen](docs/Roles/Haneen.md) | Logistic Regression + the evaluation runner (ROC/AUC team) | `src/classification/models/logistic_regression.py`, `src/classification/evaluate.py` |
-| [Jomana](docs/Roles/Jomana.md) | Random Forest + model comparison (ROC/AUC team) | `src/classification/models/random_forest.py`, `src/evaluation/comparison.py` |
-| [Remas](docs/Roles/Remas.md) | ROC/AUC + metric functions + figures (ROC/AUC team), helps on both LR and RF | `src/evaluation/metrics.py`, `reports/figures/` |
-| [Omar Tarek](docs/Roles/Omar_Tarek.md) | Gradient Boosting | `src/classification/models/gradient_boosting.py` |
-| [Abdelrahman](docs/Roles/Abdelrahman.md) | Frontend: the one page and its logic | `frontend/index.html`, `frontend/app.js` |
-| [Basouny](docs/Roles/Basouny.md) | Frontend support: styling and charts. **Never touches the API.** | `frontend/style.css`, `frontend/charts.js` |
+| [Rayan](Roles/Rayan.md) | API + backend + everything left over (config, labels, features, training glue, prediction, report) | `config/`, `backend/`, `run.py`, `frontend/api.js`, `src/utils/`, `src/classification/{label_generator,train,predict}.py`, `src/classification/models/__init__.py`, `src/data/{preprocessing,feature_engineering}.py` |
+| [Tamim](Roles/Tamim.md) | Find the dataset, load it, split it into 4 equal parts | `src/data/loader.py`, `src/data/split_dataset.py` |
+| [Haneen](Roles/Haneen.md) | Logistic Regression + the evaluation runner (ROC/AUC team) | `src/classification/models/logistic_regression.py`, `src/classification/evaluate.py` |
+| [Jomana](Roles/Jomana.md) | Random Forest + model comparison (ROC/AUC team) | `src/classification/models/random_forest.py`, `src/evaluation/comparison.py` |
+| [Remas](Roles/Remas.md) | ROC/AUC + metric functions + figures (ROC/AUC team), helps on both LR and RF | `src/evaluation/metrics.py`, `reports/figures/` |
+| [Omar Tarek](Roles/Omar_Tarek.md) | Gradient Boosting | `src/classification/models/gradient_boosting.py` |
+| [Abdelrahman](Roles/Abdelrahman.md) | Frontend: pages and application logic | `frontend/index.html`, `frontend/predict.html`, `frontend/compare.html`, `frontend/app.js` |
+| [Basouny](Roles/Basouny.md) | Frontend support: styling and charts. **Never touches the API.** | `frontend/style.css`, `frontend/charts.js` |
 
 ## Who works on which algorithm
 
